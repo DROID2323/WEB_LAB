@@ -25,6 +25,20 @@
 
 ---
 
+## 📸 Скріншоти
+
+<p align="center">
+  <img src="screenshots/api.jpg" alt="Відповідь API /api/sensors" width="900">
+</p>
+
+<p align="center">
+  <img src="screenshots/render.jpg" alt="Render: Deploy succeeded, Live" width="900">
+</p>
+
+📄 Звіт: [report.md](./report.md) · 🌐 Сторінка лаби: [droid2323.github.io/WEB_LAB/lab_10](https://droid2323.github.io/WEB_LAB/lab_10/)
+
+---
+
 ## 📋 Про проєкт
 
 Продовження проєкту «Акустична варта». У лабораторних №7–8 фронтенд отримував дані з MockAPI, тепер створено **власний сервер**. Express-застосунок приймає HTTP-запити і повертає дані датчиків у форматі JSON. Поки що джерелом даних є масив у `src/data/sensors.js`, у наступних роботах його замінить база даних MongoDB.
@@ -47,6 +61,11 @@ lab_10/
 │   ├── data/
 │   │   └── sensors.js        ← масив датчиків (тимчасова «база даних»)
 │   └── server.js             ← Express-сервер і маршрути
+├── screenshots/
+│   ├── api.jpg               ← відповідь /api/sensors
+│   └── render.jpg            ← успішний деплой на Render
+├── index.html                ← сторінка лаби для GitHub Pages
+├── report.md                 ← звіт
 ├── .gitignore                ← node_modules/ та .env не потрапляють у Git
 ├── package.json              ← "type": "module", скрипти start/dev, залежність express
 └── package-lock.json         ← точні версії залежностей
