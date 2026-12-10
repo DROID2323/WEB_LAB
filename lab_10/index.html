@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Лабораторна 10 — Сервер на Node.js · Акустична варта</title>
+  <style>
+    :root {
+      --bg: #1a1a1a;
+      --bg-deep: #000;
+      --text: #e0e0e0;
+      --soft: #a0a0a0;
+      --line: rgba(255, 255, 255, 0.14);
+      --green: #4caf50;
+      --amber: #ffd700;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 88% -6%, rgba(76, 175, 80, 0.17), transparent 62%),
+        linear-gradient(180deg, var(--bg), var(--bg-deep)) fixed;
+    }
+    a { color: var(--amber); }
+    .wrap { width: min(960px, 100% - 40px); margin-inline: auto; padding-block: 40px 64px; }
+    .back { display: inline-block; margin-bottom: 28px; color: var(--soft); text-decoration: none; }
+    .back:hover { color: var(--amber); }
+    .badge {
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
+      background: var(--amber); color: #000; font-size: 0.8rem; font-weight: 700;
+    }
+    h1 { margin-top: 12px; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; }
+    .lead { margin-top: 12px; max-width: 60ch; color: var(--soft); }
+    .cta {
+      display: inline-block; margin-top: 24px; padding: 14px 24px; border-radius: 999px;
+      background: var(--amber); color: #000; font-weight: 700; text-decoration: none;
+    }
+    .cta--ghost { margin-left: 8px; background: transparent; color: var(--text); border: 1px solid var(--line); }
+    h2 { margin-top: 48px; margin-bottom: 16px; font-size: 1.4rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--soft); font-weight: 600; }
+    code { font-family: Consolas, "Courier New", monospace; color: var(--amber); }
+    td a { word-break: break-all; }
+    .tag {
+      display: inline-block; margin: 0 6px 6px 0; padding: 4px 12px; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--soft); font-size: 0.85rem;
+    }
+    pre {
+      padding: 16px; border: 1px solid var(--line); border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04); overflow-x: auto; font-size: 0.9rem;
+    }
+    .note { margin-top: 16px; color: var(--soft); font-size: 0.9rem; }
+    footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--soft); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← Усі лабораторні роботи</a>
+
+    <span class="badge">Лабораторна робота №10</span>
+    <h1>Акустична варта — сервер на Node.js</h1>
+    <p class="lead">Власний REST API на Node.js та Express: сервер повертає дані датчиків шуму у форматі JSON і розгорнутий на Render.com.</p>
+
+    <a class="cta" href="https://acoustic-watch-server-042d.onrender.com/api/sensors">Відкрити API</a>
+    <a class="cta cta--ghost" href="https://github.com/DROID2323/WEB_LAB/tree/WEB_4KURS/lab_10">Код на GitHub</a>
+
+    <p class="note">⏳ Сервіс на безкоштовному плані Render засинає без запитів, тому перше відкриття може тривати до хвилини.</p>
+
+    <h2>Маршрути API</h2>
+    <table>
+      <thead>
+        <tr><th>Метод</th><th>Маршрут</th><th>Що повертає</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>GET</td><td><a href="https://acoustic-watch-server-042d.onrender.com/"><code>/</code></a></td><td>повідомлення, що сервер працює</td></tr>
+        <tr><td>GET</td><td><a href="https://acoustic-watch-server-042d.onrender.com/api/sensors"><code>/api/sensors</code></a></td><td>усі датчики</td></tr>
+        <tr><td>GET</td><td><a href="https://acoustic-watch-server-042d.onrender.com/api/sensors/1"><code>/api/sensors/1</code></a></td><td>один датчик за id</td></tr>
+        <tr><td>GET</td><td><a href="https://acoustic-watch-server-042d.onrender.com/api/sensors/999"><code>/api/sensors/999</code></a></td><td>404 «Sensor not found»</td></tr>
+        <tr><td>GET</td><td><a href="https://acoustic-watch-server-042d.onrender.com/api/sensors/active"><code>/api/sensors/active</code></a></td><td>активні датчики</td></tr>
+        <tr><td>GET</td><td><a href="https://acoustic-watch-server-042d.onrender.com/api/sensors/loud/70"><code>/api/sensors/loud/70</code></a></td><td>датчики з шумом понад 70 дБ</td></tr>
+        <tr><td>GET</td><td><a href="https://acoustic-watch-server-042d.onrender.com/api/districts/%D0%A1%D0%B8%D1%85%D1%96%D0%B2%D1%81%D1%8C%D0%BA%D0%B8%D0%B9/sensors"><code>/api/districts/Сихівський/sensors</code></a></td><td>датчики району</td></tr>
+        <tr><td>GET</td><td><a href="https://acoustic-watch-server-042d.onrender.com/api/stats"><code>/api/stats</code></a></td><td>статистика шуму</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Як працює</h2>
+    <pre>Браузер → GET /api/sensors → Node.js + Express → масив sensors → JSON-відповідь</pre>
+
+    <h2>Технології</h2>
+    <span class="tag">Node.js</span><span class="tag">Express 5</span><span class="tag">ES Modules</span><span class="tag">npm scripts</span><span class="tag">Render.com</span>
+
+    <h2>Документація</h2>
+    <p><a href="https://github.com/DROID2323/WEB_LAB/blob/WEB_4KURS/lab_10/report.md">Звіт (report.md)</a> · <a href="https://github.com/DROID2323/WEB_LAB/blob/WEB_4KURS/lab_10/README.md">README з описом коду та відповідями на контрольні питання</a></p>
+
+    <footer>Гошовський Дмитро · КН-41 · WEB-програмування · 2026</footer>
+  </div>
+</body>
+</html>
