@@ -1,0 +1,51 @@
+name: CI lab_12 (Node.js + MongoDB API)
+
+on:
+  push:
+    branches: [WEB_4KURS]
+    paths:
+      - 'lab_12/src/**'
+      - 'lab_12/test/**'
+      - 'lab_12/scripts/**'
+      - 'lab_12/package.json'
+      - '.github/workflows/lab12-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lab12-ci
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab_12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Unit tests (node --test)
+        run: npm test
+
+      - name: Commit package-lock.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "lab_12: package-lock.json"
+            git pull --rebase origin WEB_4KURS
+            git push origin HEAD:WEB_4KURS
+          fi
