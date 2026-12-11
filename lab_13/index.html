@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Лабораторна 13 — Angular + REST API · Акустична варта</title>
+  <style>
+    :root {
+      --bg: #1a1a1a;
+      --bg-deep: #000;
+      --text: #e0e0e0;
+      --soft: #a0a0a0;
+      --line: rgba(255, 255, 255, 0.14);
+      --green: #4caf50;
+      --amber: #ffd700;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 88% -6%, rgba(76, 175, 80, 0.17), transparent 62%),
+        linear-gradient(180deg, var(--bg), var(--bg-deep)) fixed;
+    }
+    a { color: var(--amber); }
+    .wrap { width: min(960px, 100% - 40px); margin-inline: auto; padding-block: 40px 64px; }
+    .back { display: inline-block; margin-bottom: 28px; color: var(--soft); text-decoration: none; }
+    .back:hover { color: var(--amber); }
+    .badge {
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
+      background: var(--amber); color: #000; font-size: 0.8rem; font-weight: 700;
+    }
+    h1 { margin-top: 12px; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; }
+    .lead { margin-top: 12px; max-width: 60ch; color: var(--soft); }
+    .cta {
+      display: inline-block; margin-top: 24px; padding: 14px 24px; border-radius: 999px;
+      background: var(--amber); color: #000; font-weight: 700; text-decoration: none;
+    }
+    .cta--ghost { margin-left: 8px; background: transparent; color: var(--text); border: 1px solid var(--line); }
+    h2 { margin-top: 48px; margin-bottom: 16px; font-size: 1.4rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--soft); font-weight: 600; }
+    code { font-family: Consolas, "Courier New", monospace; color: var(--amber); }
+    td a { word-break: break-all; }
+    .tag {
+      display: inline-block; margin: 0 6px 6px 0; padding: 4px 12px; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--soft); font-size: 0.85rem;
+    }
+    pre {
+      padding: 16px; border: 1px solid var(--line); border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04); overflow-x: auto; font-size: 0.9rem;
+    }
+    .note { margin-top: 16px; color: var(--soft); font-size: 0.9rem; }
+    .m { font-family: Consolas, "Courier New", monospace; font-weight: 700; }
+    .m--get { color: #4caf50; } .m--post { color: #ffd700; } .m--put { color: #64b5f6; } .m--del { color: #ef5350; }
+    footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--soft); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← Усі лабораторні роботи</a>
+
+    <span class="badge">Лабораторна робота №13</span>
+    <h1>Акустична варта — Angular + REST API</h1>
+    <p class="lead">Клієнт на Angular 21 (signals, HttpClient, FormsModule, Router) керує сенсорами через REST API на Express і MongoDB Atlas: статистика всієї колекції, пошук, фільтри, сортування, створення, редагування й видалення з валідацією форми. Angular розгорнуто як Render Static Site, API працює як Web Service.</p>
+
+    <a class="cta" href="https://acoustic-watch-lab13.onrender.com/sensors">Відкрити застосунок</a>
+    <a class="cta cta--ghost" href="https://github.com/DROID2323/WEB_LAB/tree/WEB_4KURS/lab_13">Код на GitHub</a>
+
+    <p class="note">⏳ API на безкоштовному плані Render засинає без запитів. Якщо дані не з'явилися одразу, зачекайте до хвилини й натисніть «Оновити» на сторінці.</p>
+
+    <h2>Застосунок</h2>
+    <img src="screenshots/app.jpg" alt="Головна сторінка Angular" style="width:100%;border:1px solid var(--line);border-radius:14px">
+
+    <h2>Перевірка за методичкою</h2>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Дія</th><th>Запит</th><th>Результат</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Відкрити /sensors</td><td><code>GET /search 200 · GET /summary 200</code></td><td>30 сенсорів, статистика</td></tr>
+        <tr><td>2</td><td>Створити Demo-13</td><td><code>POST /api/sensors</code></td><td>всього 31, активних 16</td></tr>
+        <tr><td>3</td><td>Перезавантажити</td><td><code>GET 200 ×2</code></td><td>запис на місці</td></tr>
+        <tr><td>4</td><td>Заряд → 15</td><td><code>PATCH /:id 200</code></td><td>той самий _id, «&lt; 20%» 5 → 6</td></tr>
+        <tr><td>5</td><td>Пошук Demo-13 + active</td><td><code>GET /search?search=…&amp;status=active</code></td><td>1 з 1</td></tr>
+        <tr><td>6</td><td>Сортування</td><td><code>sort=batteryLevel | noiseLevel</code></td><td>99% … 12% · 94 … 30 дБ</td></tr>
+        <tr><td>7</td><td>Неіснуюча назва</td><td><code>GET /search 200</code></td><td>«Записів не знайдено.»</td></tr>
+        <tr><td>8</td><td>Заряд 101</td><td><code>—</code></td><td>форма невалідна, запиту немає</td></tr>
+        <tr><td>9</td><td>Скасувати / підтвердити видалення</td><td><code>0 запитів · DELETE 204</code></td><td>запис зник</td></tr>
+        <tr><td>10</td><td>API недоступний</td><td><code>status 0</code></td><td>«Немає відповіді API…»</td></tr>
+      </tbody>
+    </table>
+    <img src="screenshots/checks.png" alt="Результати перевірок" style="width:100%;border:1px solid var(--line);border-radius:14px;margin-top:16px">
+
+    <h2>Як працює</h2>
+    <pre>Angular (Static Site) → SensorApiService (HttpClient) → https://acoustic-guard-api.onrender.com/api/sensors → Express → Mongoose → MongoDB Atlas</pre>
+
+    <h2>Технології</h2>
+    <span class="tag">Angular 21</span><span class="tag">Signals</span><span class="tag">HttpClient</span><span class="tag">Express 5</span><span class="tag">Mongoose 9</span><span class="tag">MongoDB Atlas</span><span class="tag">Render.com</span>
+
+    <h2>Документація</h2>
+    <p><a href="https://github.com/DROID2323/WEB_LAB/blob/WEB_4KURS/lab_13/report.md">Звіт (report.md)</a> · <a href="https://github.com/DROID2323/WEB_LAB/blob/WEB_4KURS/lab_13/README.md">README з описом коду та перевірок</a> · <a href="https://acoustic-guard-api.onrender.com/api/sensors">REST API</a></p>
+
+    <footer>Гошовський Дмитро · КН-41 · WEB-програмування · 2026</footer>
+  </div>
+</body>
+</html>
