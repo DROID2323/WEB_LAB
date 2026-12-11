@@ -1,0 +1,71 @@
+name: CI lab_13 (Angular + Node.js API)
+
+on:
+  push:
+    branches: [WEB_4KURS]
+    paths:
+      - 'lab_13/_upload.tgz'
+      - 'lab_13/frontend/src/**'
+      - 'lab_13/frontend/package.json'
+      - 'lab_13/frontend/angular.json'
+      - 'lab_13/backend/src/**'
+      - 'lab_13/backend/test/**'
+      - 'lab_13/backend/package.json'
+      - '.github/workflows/lab13-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lab13-ci
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Серверна частина №13 збігається з №12 (крім app.js, .node-version, README),
+      # тому спільні файли беруться з lab_12, а решта — з архіву _upload.tgz.
+      - name: Unpack lab_13 sources
+        run: |
+          if [ -f lab_13/_upload.tgz ]; then
+            mkdir -p lab_13/backend
+            for p in .env.example .gitignore data examples package.json package-lock.json requests.http scripts src test; do
+              cp -r "lab_12/$p" lab_13/backend/
+            done
+            tar -xzf lab_13/_upload.tgz -C lab_13
+            rm lab_13/_upload.tgz
+          fi
+
+      - name: Backend — install and test
+        working-directory: lab_13/backend
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+
+      - name: Frontend — install and production build
+        working-directory: lab_13/frontend
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          find dist -name index.html
+
+      - name: Commit sources and lock files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A lab_13
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "lab_13: Angular frontend, backend and package-lock.json"
+            git pull --rebase origin WEB_4KURS
+            git push origin HEAD:WEB_4KURS
+          fi
