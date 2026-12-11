@@ -1,0 +1,52 @@
+name: Build lab_9 (Angular)
+
+on:
+  push:
+    branches: [WEB_4KURS]
+    paths:
+      - 'lab_9/src/**'
+      - 'lab_9/public/**'
+      - 'lab_9/package.json'
+      - 'lab_9/angular.json'
+      - 'lab_9/tsconfig*.json'
+      - '.github/workflows/lab9-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lab9-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab_9
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Production build
+        run: npm run build
+
+      - name: Commit dist and package-lock.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f dist package-lock.json
+          if git diff --cached --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "Build lab_9: dist"
+            git pull --rebase origin WEB_4KURS
+            git push origin HEAD:WEB_4KURS
+          fi
