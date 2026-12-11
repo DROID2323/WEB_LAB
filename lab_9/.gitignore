@@ -1,0 +1,14 @@
+# Залежності (відновлюються через npm install)
+/node_modules
+npm-debug.log
+
+# Тимчасові файли Angular CLI
+/.angular
+/tmp
+/out-tsc
+
+# IDE
+.idea/
+.vscode/*
+
+# dist НЕ ігнорується: збірку публікує GitHub Pages
