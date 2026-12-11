@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Лабораторна 12 — MongoDB, CRUD та агрегації · Акустична варта</title>
+  <style>
+    :root {
+      --bg: #1a1a1a;
+      --bg-deep: #000;
+      --text: #e0e0e0;
+      --soft: #a0a0a0;
+      --line: rgba(255, 255, 255, 0.14);
+      --green: #4caf50;
+      --amber: #ffd700;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 88% -6%, rgba(76, 175, 80, 0.17), transparent 62%),
+        linear-gradient(180deg, var(--bg), var(--bg-deep)) fixed;
+    }
+    a { color: var(--amber); }
+    .wrap { width: min(960px, 100% - 40px); margin-inline: auto; padding-block: 40px 64px; }
+    .back { display: inline-block; margin-bottom: 28px; color: var(--soft); text-decoration: none; }
+    .back:hover { color: var(--amber); }
+    .badge {
+      display: inline-block; padding: 3px 12px; border-radius: 999px;
+      background: var(--amber); color: #000; font-size: 0.8rem; font-weight: 700;
+    }
+    h1 { margin-top: 12px; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; }
+    .lead { margin-top: 12px; max-width: 60ch; color: var(--soft); }
+    .cta {
+      display: inline-block; margin-top: 24px; padding: 14px 24px; border-radius: 999px;
+      background: var(--amber); color: #000; font-weight: 700; text-decoration: none;
+    }
+    .cta--ghost { margin-left: 8px; background: transparent; color: var(--text); border: 1px solid var(--line); }
+    h2 { margin-top: 48px; margin-bottom: 16px; font-size: 1.4rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--soft); font-weight: 600; }
+    code { font-family: Consolas, "Courier New", monospace; color: var(--amber); }
+    td a { word-break: break-all; }
+    .tag {
+      display: inline-block; margin: 0 6px 6px 0; padding: 4px 12px; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--soft); font-size: 0.85rem;
+    }
+    pre {
+      padding: 16px; border: 1px solid var(--line); border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04); overflow-x: auto; font-size: 0.9rem;
+    }
+    .note { margin-top: 16px; color: var(--soft); font-size: 0.9rem; }
+    .m { font-family: Consolas, "Courier New", monospace; font-weight: 700; }
+    .m--get { color: #4caf50; } .m--post { color: #ffd700; } .m--put { color: #64b5f6; } .m--del { color: #ef5350; }
+    footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--soft); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../index.html">← Усі лабораторні роботи</a>
+
+    <span class="badge">Лабораторна робота №12</span>
+    <h1>Акустична варта — MongoDB, CRUD та агрегації</h1>
+    <p class="lead">REST API тепер зберігає датчики в MongoDB Atlas через Mongoose: CRUD з валідацією, фільтри, сортування, пагінація та статистика, яку рахує сама база через aggregation pipeline. Сервер розгорнуто на Render.com.</p>
+
+    <a class="cta" href="https://acoustic-guard-api.onrender.com/api/sensors">Відкрити API</a>
+    <a class="cta cta--ghost" href="https://github.com/DROID2323/WEB_LAB/tree/WEB_4KURS/lab_12">Код на GitHub</a>
+
+    <p class="note">⏳ Сервіс на безкоштовному плані Render засинає без запитів, тому перше відкриття може тривати до хвилини. Дані зберігаються в MongoDB Atlas і не зникають після перезапуску.</p>
+
+    <h2>Маршрути API</h2>
+    <table>
+      <thead>
+        <tr><th>Метод</th><th>Маршрут</th><th>Що робить</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/health"><code>/health</code></a></td><td>стан підключення до MongoDB</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors"><code>/api/sensors</code></a></td><td>усі датчики (30)</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors?status=active&location=%D0%9B%D1%8C%D0%B2%D1%96%D0%B2"><code>/api/sensors?status=active&location=Львів</code></a></td><td>фільтри: активні у Львові (3)</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors?sort=noiseLevel&order=desc"><code>/api/sensors?sort=noiseLevel&order=desc</code></a></td><td>сортування за шумом</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors?page=2&limit=10"><code>/api/sensors?page=2&limit=10</code></a></td><td>пагінація: data + pagination</td></tr>
+        <tr><td class="m m--post">POST</td><td><code>/api/sensors</code></td><td>створити датчик (201)</td></tr>
+        <tr><td class="m m--put">PUT / PATCH</td><td><code>/api/sensors/:id</code></td><td>оновити поля через $set (200)</td></tr>
+        <tr><td class="m m--del">DELETE</td><td><code>/api/sensors/:id</code></td><td>видалити датчик (204)</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors/statistics/summary"><code>/api/sensors/statistics/summary</code></a></td><td>$group: total, active, inactive, середні значення</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors/statistics/by-location"><code>/api/sensors/statistics/by-location</code></a></td><td>$group за містом</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors/statistics/by-status"><code>/api/sensors/statistics/by-status</code></a></td><td>$group за статусом</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors/statistics/low-battery"><code>/api/sensors/statistics/low-battery</code></a></td><td>$match заряд &lt; 20 + $set isCritical</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors/statistics/top-noise?limit=5"><code>/api/sensors/statistics/top-noise?limit=5</code></a></td><td>$sort + $limit</td></tr>
+        <tr><td class="m m--get">GET</td><td><a href="https://acoustic-guard-api.onrender.com/api/sensors/search?location=%D0%9B%D1%8C%D0%B2%D1%96%D0%B2&minNoise=40&page=1&limit=5"><code>/api/sensors/search?location=Львів&amp;minNoise=40&amp;page=1&amp;limit=5</code></a></td><td>$match + $facet: сторінка і total</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Перевірка на живому сервері</h2>
+    <p class="lead" style="margin:0 0 16px">32 із 32 запитів повернули очікувані коди й еталонні значення з методички.</p>
+    <img src="screenshots/checks.png" alt="Результати перевірки API" style="width:100%;border:1px solid var(--line);border-radius:14px">
+
+    <h2>Дані в MongoDB Atlas</h2>
+    <img src="screenshots/atlas.jpg" alt="Колекція sensors у MongoDB Atlas" style="width:100%;border:1px solid var(--line);border-radius:14px">
+
+    <h2>Як працює</h2>
+    <pre>HTTP-клієнт → Express → sensor.routes → controllers → Mongoose (Sensor) → MongoDB Atlas: acoustic_guard.sensors</pre>
+
+    <h2>Технології</h2>
+    <span class="tag">Node.js 24</span><span class="tag">Express 5</span><span class="tag">Mongoose 9</span><span class="tag">MongoDB Atlas</span><span class="tag">Aggregation</span><span class="tag">Render.com</span>
+
+    <h2>Документація</h2>
+    <p><a href="https://github.com/DROID2323/WEB_LAB/blob/WEB_4KURS/lab_12/report.md">Звіт (report.md)</a> · <a href="https://github.com/DROID2323/WEB_LAB/blob/WEB_4KURS/lab_12/README.md">README з описом коду та відповідями на контрольні питання</a></p>
+
+    <footer>Гошовський Дмитро · КН-41 · WEB-програмування · 2026</footer>
+  </div>
+</body>
+</html>
